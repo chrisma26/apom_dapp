@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import GameCardSkeleton from "@/components/skeletons/GameCardSkeleton";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { 
   Play, 
   Trophy, 
@@ -13,6 +16,7 @@ import {
   Shield,
   Zap
 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 const gamingData = [
   {
@@ -54,6 +58,22 @@ const gamingData = [
 ];
 
 const Gaming = () => {
+  const [gamesLoading, setGamesLoading] = useState(true);
+  const [gamesData, setGamesData] = useState(gamingData);
+  
+  const { loading: playingGame, execute: handlePlayGame } = useAsyncAction({
+    successMessage: "Launching game...",
+    errorMessage: "Failed to start game"
+  });
+
+  // Simulate loading games data
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGamesLoading(false);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen relative z-10">
       <Header />
@@ -89,7 +109,13 @@ const Gaming = () => {
           <div className="container mx-auto">
             <h2 className="text-3xl font-bold text-center mb-12">Featured Games</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {gamingData.map((game) => (
+              {gamesLoading ? (
+                // Show skeleton loading cards
+                Array.from({ length: 4 }).map((_, index) => (
+                  <GameCardSkeleton key={index} />
+                ))
+              ) : (
+                gamesData.map((game) => (
                 <Card key={game.id} className="gradient-card border-border/50 hover:shadow-gaming transition-smooth">
                   <CardHeader>
                     <div className="text-4xl mb-2">{game.image}</div>
@@ -113,16 +139,23 @@ const Gaming = () => {
                         </span>
                       </div>
                     </div>
-                    <Button 
+                    <LoadingButton 
                       variant={game.status === "Live" ? "gaming" : "secondary"} 
                       className="w-full mt-4"
                       disabled={game.status !== "Live"}
+                      loading={playingGame}
+                      loadingText="Starting..."
+                      onClick={() => handlePlayGame(async () => {
+                        // Simulate game launch
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                      })}
                     >
                       {game.status === "Live" ? "Play Now" : "Coming Soon"}
-                    </Button>
+                    </LoadingButton>
                   </CardContent>
                 </Card>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </section>

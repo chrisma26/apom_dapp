@@ -1,13 +1,22 @@
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { Wallet, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
 import logo from "@/assets/logo.png";
 
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const location = useLocation();
+
+  const { loading: connectingWallet, execute: handleConnectWallet } = useAsyncAction({
+    successMessage: "Wallet connected successfully!",
+    errorMessage: "Failed to connect wallet",
+    onSuccess: () => setIsConnected(true)
+  });
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -78,10 +87,22 @@ const Header = () => {
 
         {/* Connect Wallet Button */}
         <div className="flex items-center space-x-4">
-          <Button variant="wallet" size="lg" className="hidden md:flex">
+          <LoadingButton 
+            variant="wallet" 
+            size="lg" 
+            className="hidden md:flex"
+            loading={connectingWallet}
+            loadingText="Connecting..."
+            onClick={() => handleConnectWallet(async () => {
+              // Simulate wallet connection
+              if (Math.random() > 0.7) {
+                throw new Error("User rejected the request");
+              }
+            })}
+          >
             <Wallet className="w-4 h-4" />
-            Connect Wallet
-          </Button>
+            {isConnected ? "Connected" : "Connect Wallet"}
+          </LoadingButton>
 
           {/* Mobile Menu Button */}
           <Button
@@ -154,10 +175,22 @@ const Header = () => {
             >
               Governance
             </Link>
-            <Button variant="wallet" size="lg" className="w-full mt-4">
+            <LoadingButton 
+              variant="wallet" 
+              size="lg" 
+              className="w-full mt-4"
+              loading={connectingWallet}
+              loadingText="Connecting..."
+              onClick={() => handleConnectWallet(async () => {
+                // Simulate wallet connection
+                if (Math.random() > 0.7) {
+                  throw new Error("User rejected the request");
+                }
+              })}
+            >
               <Wallet className="w-4 h-4" />
-              Connect Wallet
-            </Button>
+              {isConnected ? "Connected" : "Connect Wallet"}
+            </LoadingButton>
           </nav>
         </div>
       )}

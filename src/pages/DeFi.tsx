@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PoolCardSkeleton from "@/components/skeletons/PoolCardSkeleton";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { 
   TrendingUp, 
   ArrowUpDown, 
@@ -12,6 +15,7 @@ import {
   Wallet,
   Target
 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 const defiPools = [
   {
@@ -45,6 +49,27 @@ const defiPools = [
 ];
 
 const DeFi = () => {
+  const [poolsLoading, setPoolsLoading] = useState(true);
+  const [poolsData, setPoolsData] = useState(defiPools);
+  
+  const { loading: addingLiquidity, execute: handleAddLiquidity } = useAsyncAction({
+    successMessage: "Liquidity added successfully!",
+    errorMessage: "Failed to add liquidity"
+  });
+
+  const { loading: staking, execute: handleStake } = useAsyncAction({
+    successMessage: "Staking initiated successfully!",
+    errorMessage: "Failed to stake tokens"
+  });
+
+  // Simulate loading pools data
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPoolsLoading(false);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen relative z-10">
       <Header />
@@ -116,7 +141,13 @@ const DeFi = () => {
             {/* Liquidity Pools */}
             <h2 className="text-3xl font-bold text-center mb-12">Top Liquidity Pools</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {defiPools.map((pool, index) => (
+              {poolsLoading ? (
+                // Show skeleton loading cards
+                Array.from({ length: 4 }).map((_, index) => (
+                  <PoolCardSkeleton key={index} />
+                ))
+              ) : (
+                poolsData.map((pool, index) => (
                 <Card key={index} className="gradient-card border-border/50 hover:shadow-defi transition-smooth">
                   <CardHeader>
                     <div className="flex justify-between items-start">
@@ -141,16 +172,35 @@ const DeFi = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 mt-4">
-                      <Button variant="defi" className="flex-1">
+                      <LoadingButton 
+                        variant="defi" 
+                        className="flex-1"
+                        loading={addingLiquidity}
+                        loadingText="Adding..."
+                        onClick={() => handleAddLiquidity(async () => {
+                          // Simulate adding liquidity
+                          await new Promise(resolve => setTimeout(resolve, 1200));
+                        })}
+                      >
                         Add Liquidity
-                      </Button>
-                      <Button variant="outline" className="flex-1">
+                      </LoadingButton>
+                      <LoadingButton 
+                        variant="outline" 
+                        className="flex-1"
+                        loading={staking}
+                        loadingText="Staking..."
+                        onClick={() => handleStake(async () => {
+                          // Simulate staking
+                          await new Promise(resolve => setTimeout(resolve, 1000));
+                        })}
+                      >
                         Stake
-                      </Button>
+                      </LoadingButton>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </section>
